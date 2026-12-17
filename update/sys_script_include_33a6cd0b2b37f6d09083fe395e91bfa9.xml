@@ -1,0 +1,813 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_snc_devtools.AppBuilderImplementBusinessProcess</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>Implements the given Business Process into the given Application.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>AppBuilderImplementBusinessProcess</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[function AppBuilderImplementBusinessProcess(vApp,business_process)
+{
+
+/*
+
+// TEST SCRIPT
+
+var strScope = 'x_snc_test_process';
+var grApp = x_snc_devtools.GetAppRecord(strScope);
+if (x_snc_devtools.IsValidRecord(grApp) == false)
+{
+	var strAppSysId = x_snc_devtools.AppCreate('Test Process','scoped',strScope);
+	grApp = x_snc_devtools.GetAppRecord(strAppSysId);
+}
+
+var grMetaData = new GlideRecord('sys_metadata');
+grMetaData.addQuery('sys_scope','=',grApp.sys_id);
+grMetaData.query();
+while(grMetaData.next())
+{
+	gs.info(x_snc_devtools.RenderRecordSummary(grMetaData));
+	if (grMetaData.sys_class_name == 'sys_db_object')
+	{
+		var grDbObject = GetTableRecord(grMetaData.sys_id);
+		x_snc_devtools.TableDelete(grDbObject.name);
+	}
+	else
+	{
+		x_snc_devtools.GlideRecordDelete(grMetaData,true);
+	}
+}
+
+var business_process = x_snc_devtools.BusinessProcessGetExample();
+gs.info(x_snc_devtools.RenderValue(business_process));
+
+x_snc_devtools.AppBuilderImplementBusinessProcess(strScope,business_process);
+
+// TEST CODE for Process class
+
+		if (strCurrentStateId == 'new')
+		{
+			if (strTargetStateId == 'requested')
+			{
+				if (grProcess.short_description == '')
+				{
+					gs.addErrorMessage('Short Description must not be empty');
+					return false;
+				}
+			}
+		}
+
+
+*/
+
+
+	var grApp = GetAppRecord(vApp);
+
+	if (IsValidRecord(grApp) == false)
+	{
+		LogError('AppBuilderImplementBusinessProcess: App could not be loaded.');
+		return false;
+	}
+
+	if (grApp.scope == 'global')
+	{
+		LogError('AppBuilderImplementBusinessProcess: Global Apps are not supported.');
+		return false;
+	}
+
+	var result = BusinessProcessValidate(business_process,true);
+
+	if (result.valid == false)
+	{
+		LogError('AppBuilderImplementBusinessProcess: Business Process is invalid:\n' + RenderValue(result));
+		return false;
+	}
+
+	var strParentTable = GetStringValue(GetValue(business_process,'parent_table'));
+	if (strParentTable == '')
+	{
+		strParentTable = 'task';
+	}
+	var grParentTable = GetTableRecord(strParentTable);
+	if (IsValidRecord(grParentTable) == false)
+	{
+		LogError('AppBuilderImplementBusinessProcess: Could not load parent table: ' + strParentTable);
+		return false;
+	}
+	if (strParentTable != 'task' && IsDerivedFromTable(grParentTable,'task') == false)
+	{
+		LogError('AppBuilderImplementBusinessProcess: The parent table ("' + strParentTable + '") must be "task" or derived from "task"!');
+		return false;
+	}
+
+	// Prepare for implementation
+	business_process = BusinessProcessPrepareImplementation(business_process, grApp);
+	if (business_process == false)
+	{
+		LogError('AppBuilderImplementBusinessProcess: Failed to prepare the business process for implementation!');
+		return false;
+	}
+
+
+	var strScope = GetStringValue(grApp.scope);
+	var strScopeSysId = GetStringValue(grApp.sys_id);
+	var strProcessId = GetStringValue(GetValue(business_process,'id'));
+	var strProcessName = GetStringValue(GetValue(business_process,'name'));
+	var strProcessClassName = GetStringValue(GetValue(business_process,'class_name'));
+
+
+
+	// SCRIPT INCLUDE with business process class
+
+	var strScript = '';
+	strScript += "var " + strProcessClassName + " = Class.create();\n";
+	strScript += strProcessClassName + ".prototype = Object.extendsObject(x_snc_devtools.BusinessProcessAPI,\n";
+	strScript += "{\n";
+
+	// business process object
+	var strJson = MakeJson(business_process);
+	strJson = '\t' + StringReplace(strJson,'\n','\n\t'); 
+
+	strScript += "\tbusiness_process:\n";
+	strScript += strJson + ",\n";
+	strScript += "\t\n";
+
+	// initialize
+	strScript += "\tinitialize: function()\n";
+	strScript += "\t{\n";
+	strScript += "\t},\n";
+	strScript += "\t\n";
+
+	// onBeforeInsert
+	strScript += "\tonBeforeInsert: function(grProcess)\n";
+	strScript += "\t{\n";
+	strScript += "\t\tgs.addInfoMessage(grProcess.number + ' is being inserted.');\n";
+	strScript += "\t\treturn true; // return true if the insert can proceed, false if not\n";
+	strScript += "\t},\n";
+	strScript += "\t\n";
+
+	// onBeforeUpdate
+	strScript += "\tonBeforeUpdate: function(grProcess, grProcessPrevious)\n";
+	strScript += "\t{\n";
+	strScript += "\t\tgs.addInfoMessage(grProcess.number + ' is being updated.');\n";
+	strScript += "\t\treturn true; // return true if the update can proceed, false if not\n";
+	strScript += "\t},\n";
+	strScript += "\t\n";	
+
+	// onStateChange
+	strScript += "\tonStateChange: function(grProcess, strCurrentStateId, strTargetStateId, errors)\n";
+	strScript += "\t{\n";
+	strScript += "\t\tgs.addInfoMessage(grProcess.number + ' changes state from \"' + strCurrentStateId + '\" to \"' + strTargetStateId + '\"');\n";
+	strScript += "\t\t\n";
+	strScript += "\t\t// TODO: Implement checks to validate the pending state change:\n";
+	strScript += "\t\tif (strTargetStateId == 'requested')\n";
+	strScript += "\t\t{\n";
+	strScript += "\t\t\tif (grProcess.short_description == '')\n";
+	strScript += "\t\t\t{\n";
+	strScript += "\t\t\t\terrors.short_description = 'Short Description must not be empty!';\n";
+	strScript += "\t\t\t}\n";
+	strScript += "\t\t}\n";
+	strScript += "\t\t\n";
+	strScript += "\t\treturn errors;\n";
+	strScript += "\t},\n";
+	strScript += "\t\n";
+
+	// onAfterStateChangeAsync
+
+	strScript += "\tonAfterStateChangeAsync: function(grProcess, strTargetStateId)\n";
+	strScript += "\t{\n";
+	strScript += "\t\tvar strLog = grProcess.number + ' changed to state \"'+strTargetStateId+'\" and initiated an async operation.';\n";
+	strScript += "\t\tgs.info(strLog);\n";
+	strScript += "\t},\n";
+	strScript += "\t\n";
+
+	// type
+	strScript += "\ttype: '"+strProcessClassName+"'\n";
+	strScript += "})";
+
+
+	var strDescription = 'The ' + strProcessClassName + ' implements the "' + strProcessName+ '" process.';
+
+	var strScriptIncludeSysId = RecordInsertOrUpdate(
+			'sys_script_include',
+			{
+				sys_scope: strScopeSysId,
+				name: strProcessClassName
+			},
+			{
+				access: 'public',
+				description: strDescription,
+				script: strScript
+			},
+			{
+			});
+
+
+	// ROLES
+
+	var aRoles = GetValue(business_process,'_roles');
+
+	var roleViewer = ArrayGetElementById(aRoles, 'viewer');
+	if (IsObject(roleViewer) == false)
+	{
+		roleViewer = {
+			id: 'viewer',
+			description: 'A user that can view all data related to the process.'
+			};
+		aRoles.push(roleViewer);
+	}
+
+	var roleManager = ArrayGetElementById(aRoles, 'manager');
+	if (IsObject(roleManager) == false)
+	{
+		roleManager = {
+			id: 'manager',
+			description: 'A user that can view and edit all data related to the process.'
+			};
+		aRoles.push(roleManager);
+	}	
+
+	var roleAdmin = ArrayGetElementById(aRoles, 'admin');
+	if (IsObject(roleAdmin) == false)
+	{
+		roleAdmin = {
+			id: 'admin',
+			description: 'A user that can view, edit and delete all data related to the process.'
+			};
+		aRoles.push(roleAdmin);
+	}
+
+	for (var nRole = 0; nRole < aRoles.length; nRole++)
+	{
+		var role = aRoles[nRole];
+
+		var strRoleSuffix = GetStringValue(GetValue(role,'id'));
+		var strRoleName = strScope + '.' + strRoleSuffix;
+		var strRoleDescription = GetStringValue(GetValue(role,'description'));
+		
+		var strRoleSysId = RecordInsertOrUpdate(
+			'sys_user_role',
+			{
+				sys_scope: strScopeSysId,
+				suffix: strRoleSuffix,
+				name: strRoleName
+			},
+			{
+			},
+			{
+				description: strRoleDescription
+			});
+		if (IsValidSysId(strRoleSysId) == false)
+		{
+			LogError('AppBuilderImplementBusinessProcess: Could not create/update role: ' + strRoleName);
+			return false;
+		}
+		aRoles[nRole]['sys_id'] = strRoleSysId;
+		aRoles[nRole]['name'] = strRoleName;
+	}
+
+	var roleAdmin = ArrayGetElementById(aRoles, 'admin');
+	var roleManager = ArrayGetElementById(aRoles, 'manager');
+	var roleViewer = ArrayGetElementById(aRoles, 'viewer');
+
+
+	var strRoleContainsSysId = RecordInsertOrUpdate(
+		'sys_user_role_contains',
+		{
+			sys_scope: strScopeSysId,
+			role: roleAdmin.sys_id,
+			contains: roleManager.sys_id
+		},{},{});
+	if (IsValidSysId(strRoleContainsSysId) == false)
+	{
+		LogError('AppBuilderImplementBusinessProcess: Could not add role manager to role admin.');
+		return false;
+	}
+
+	for (var nRole = 0; nRole < aRoles.length; nRole++)
+	{
+		var role = aRoles[nRole];
+		var strId = role['id'];
+		if (strId != 'admin' && strId != 'viewer')
+		{
+			var strRoleContainsSysId = RecordInsertOrUpdate(
+				'sys_user_role_contains',
+				{
+					sys_scope: strScopeSysId,
+					role: role.sys_id,
+					contains: roleViewer.sys_id
+				},{},{});
+			if (IsValidSysId(strRoleContainsSysId) == false)
+			{
+				LogError('AppBuilderImplementBusinessProcess: Could not add role viewer to role '+strId+'.');
+				return false;
+			}
+		}
+	}
+
+	// TABLE
+
+	var strTableLabel = strProcessName;
+
+	var strTableSysId = TableCreate(strScopeSysId,strProcessId,strTableLabel,strParentTable);
+
+	if (IsValidSysId(strTableSysId) == false)
+	{
+		LogError('AppBuilderImplementBusinessProcess: Could not create/update table: *' + strProcessId);
+		return false;
+	}
+
+	var grTable = GetTableRecord(strTableSysId);
+	if (IsValidRecord(grTable) == false)
+	{
+		LogError('AppBuilderImplementBusinessProcess: Could not load table record: ' + strTableSysId);
+		return false;
+	}
+	var strTableName = GetStringValue(grTable.name);
+
+
+	// ACLs
+
+	AppBuilderAclInsertOrUpdate(
+		grApp,
+		'record',
+		'create',
+		strTableName,
+		'allow',
+		'Allows users with process manager role create access to the table',
+		[roleManager.name],
+		null);		
+
+
+	AppBuilderAclInsertOrUpdate(
+		grApp,
+		'record',
+		'read',
+		strTableName,
+		'allow',
+		'Allows users with process viewer role read access to the table',
+		[roleViewer.name],
+		null);
+
+	AppBuilderAclInsertOrUpdate(
+		grApp,
+		'record',
+		'write',
+		strTableName,
+		'allow',
+		'Allows users with process manager role write access to the table',
+		[roleManager.name],
+		null);		
+
+	AppBuilderAclInsertOrUpdate(
+		grApp,
+		'record',
+		'delete',
+		strTableName,
+		'allow',
+		'Allows users with process admin role delete access to the table',
+		[roleAdmin.name],
+		null);
+
+	// STATES
+	var aStates = GetValue(business_process,'_states');
+
+	// Creating the Choice Set
+	var strChoiceSetSysId = RecordInsertOrUpdate(
+		'sys_choice_set',
+		{
+			sys_scope: strScopeSysId,
+			name: strTableName,
+			element: 'state'
+		},
+		{
+		},
+		{
+		});
+	if (IsValidSysId(strChoiceSetSysId) == false)
+	{
+		LogError('AppBuilderImplementBusinessProcess: Could not create/update Choice Set for: ' + strTableName + '.state');
+		return false;
+	}
+
+	for (var nState = 0; nState < aStates.length; nState++)
+	{
+		var state = aStates[nState];
+		var strStateName = GetStringValue(GetValue(state,'name'));
+		var strStateDescription = GetStringValue(GetValue(state,'description'));
+		var nStateValue = GetIntegerValue(GetValue(state,'value'));
+		var strChoiceSysId = RecordInsertOrUpdate(
+			'sys_choice',
+			{
+				name: strTableName,
+				element: 'state',
+				value: GetStringValue(nStateValue), // without GetStringValue it results in "1.0"
+				language: 'en'
+			},
+			{
+			},
+			{
+				hint: strStateDescription,
+				label: strStateName,
+				sequence: nState + 1
+			});
+		if (IsValidSysId(strChoiceSysId) == false)
+		{
+			LogError('AppBuilderImplementBusinessProcess: Could not create/update choice: ' + strStateName);
+			return false;
+		}
+	}
+
+	// FIELDS
+
+	var strDictOverrideSysId = RecordInsertOrUpdate(
+		'sys_dictionary_override',
+		{
+			sys_scope: strScopeSysId,
+			base_table: 'task',
+			name: strTableName,
+			element: 'state'
+		},
+		{
+		},
+		{
+			read_only_override: true,
+			read_only: true,
+			read_only_option_override: true,
+			read_only_option: 'display_read_only'
+		});
+
+	if (IsValidSysId(strDictOverrideSysId) == false)
+	{
+		LogError('AppBuilderImplementBusinessProcess: Could not create/update dictionary override for: ' + strTableName + '.state!');
+		return false;
+	}
+
+	var strDictOverrideSysId = RecordInsertOrUpdate(
+		'sys_dictionary_override',
+		{
+			sys_scope: strScopeSysId,
+			base_table: 'task',
+			name: strTableName,
+			element: 'number'
+		},
+		{
+		},
+		{
+			read_only_override: true,
+			read_only: true,
+			read_only_option_override: true,
+			read_only_option: 'display_read_only'
+		});
+
+	if (IsValidSysId(strDictOverrideSysId) == false)
+	{
+		LogError('AppBuilderImplementBusinessProcess: Could not create/update dictionary override for: ' + strTableName + '.number!');
+		return false;
+	}
+
+	// BUSINESS RULE (before insert or update)
+	
+	var strScript = '';
+	strScript += "(function executeRule(current, previous /*null when async*/)\n";
+	strScript += "{\n";
+	strScript += "\tvar process = new "+strProcessClassName+"();\n";
+	strScript += "\tprocess._BusinessRuleBeforeInsertOrUpdate(current, previous);\n";
+	strScript += "\t\n";
+	strScript += "})(current, previous);";
+
+	var strBusinessRuleSysId = RecordInsertOrUpdate(
+		'sys_script',
+		{
+			sys_scope: strScopeSysId,
+			name: strProcessId + ' - before insert or update',
+			collection: strTableName,
+		},
+		{
+		},
+		{
+			active: 'true',
+			advanced: 'true',
+			order: -99999,
+			description: 'Supports the "'+strProcessName+'" process.',
+			script: strScript,
+			when: 'before',
+			action_insert: 'true',
+			action_update: 'true',
+		});
+
+
+	// BUSINESS RULE (after update state async)
+	
+	var strScript = '';
+	strScript += "(function executeRule(current, previous /*null when async*/)\n";
+	strScript += "{\n";
+	strScript += "\tvar process = new "+strProcessClassName+"();\n";
+	strScript += "\tprocess._BusinessRuleAfterUpdateStateAsync(current,previous);\n";
+	strScript += "\t\n";
+	strScript += "})(current, previous);";
+
+	var strBusinessRuleSysId = RecordInsertOrUpdate(
+		'sys_script',
+		{
+			sys_scope: strScopeSysId,
+			name: strProcessId + ' - after update state async',
+			collection: strTableName,
+		},
+		{
+		},
+		{
+			active: 'true',
+			advanced: 'true',
+			order: 99999,
+			description: 'Supports the "'+strProcessName+'" process.',
+			script: strScript,
+			when: 'async_always',
+			action_update: 'true',
+			filter_condition: 'stateVALCHANGES^EQ'
+		});
+
+
+	// UI ACTIONS
+
+	var aTransitions = GetValue(business_process,'_transitions');
+
+	for (var nTransition = 0; nTransition < aTransitions.length; nTransition++)
+	{
+		var transition = aTransitions[nTransition];
+		var strTransitionLabel = GetStringValue(GetValue(transition,'label'));
+		var strTransitionId = GetStringValue(GetValue(transition,'id'));
+		var strTargetState = GetStringValue(GetValue(transition,'target_state'));
+		var strActionName = business_process.id + '_' + strTransitionId;
+		var strComments = GetStringValue(GetValue(transition,'description'));
+		var nOrder = 500 + nTransition;
+		var strUiActionSysId = RecordInsertOrUpdate(
+			'sys_ui_action',
+			{
+				sys_scope: strScopeSysId,
+				table: strTableName,
+				action_name: strActionName,
+			},
+			{
+			},
+			{
+				name: strTransitionLabel,
+				order: nOrder,
+				active: 'true',
+				show_update: 'true',
+				form_button: 'true',
+				form_context_menu: 'true',
+				form_style: 'primary',
+				comments: strComments,
+				condition:
+					"new " + strProcessClassName + "()._IsUiActionVisible(current,'"+strTransitionId+"')",
+				script:
+					"var process = new " + strProcessClassName + "();\n"
+					+"process._UiActionTransition(current,'"+strTransitionId+"');"
+			});
+
+		if (IsValidSysId(strUiActionSysId) == false)
+		{
+			LogError('AppBuilderImplementBusinessProcess: Could not create/update UI Action: ' + strActionName);
+			return false;
+		}
+
+		var aTransitionRoles = GetArrayValue(GetValue(transition,'_roles'));
+
+		for (nTransitionRole = 0; nTransitionRole < aTransitionRoles.length; nTransitionRole++)
+		{
+			var strTransitionRoleId = aTransitionRoles[nTransitionRole];
+			var role = ArrayGetElementById(aRoles, strTransitionRoleId, 'id');
+			var strRoleSysId = GetStringValue(GetValue(role,'sys_id'));
+			if (IsValidSysId(strRoleSysId) == false)
+			{
+				LogError('AppBuilderImplementBusinessProcess: Could not add role "'+strTransitionRoleId+'" to UI Action "'+strActionName+'". Could not identify the role\'s sys_id.');
+				return false;
+			}
+			var strUiActionRoleSysId = RecordInsertOrUpdate(
+				'sys_ui_action_role',
+			{
+				sys_scope: strScopeSysId,
+				sys_ui_action: strUiActionSysId,
+				sys_user_role: strRoleSysId,
+			},
+			{
+			},
+			{
+			});
+			if (IsValidSysId(strUiActionRoleSysId) == false)
+			{
+				LogError('AppBuilderImplementBusinessProcess: Could not add role "'+strTransitionRoleId+'" to UI Action "'+strActionName+'".Adding or updating sys_ui_action_role record failed.');
+				return false;
+			}
+		}
+	}
+
+	// DEFAULT VIEW
+
+	var grUiView = GetViewRecord('Default view');
+	if (IsValidRecord(grUiView) == true)
+	{
+
+		// LIST VIEW
+
+		var aFields = [
+			'number',
+			'state',
+			'short_description'
+			];
+		
+	
+		var grUiList = new GlideRecord('sys_ui_list');
+		grUiList.addQuery('name','=',strTableName);
+		grUiList.addQuery('view','=',grUiView.sys_id);
+		grUiList.addNullQuery('sys_user');
+		grUiList.addNullQuery('relationship');
+		grUiList.addNullQuery('parent');
+		grUiList.query();
+		if (grUiList.getRowCount() == 0)
+		{
+			var strUiListSysId = RecordInsert(
+				'sys_ui_list',
+				{
+					sys_scope: strScopeSysId,
+					name: strTableName,
+					view: grUiView.sys_id,
+				});
+			if (IsValidSysId(strUiListSysId) == true)
+			{
+				for (var nField = 0; nField < aFields.length; nField++)
+				{
+					var vField = aFields[nField];
+
+					var strElement = '';
+					if (IsObject(vField) == false)
+					{
+						strElement = GetStringValue(vField);
+					}
+					else
+					{
+						strElement = GetStringValue(GetValue(vField,'element'));
+					}
+
+					var grUiListElement = new GlideRecord('sys_ui_list_element');
+					grUiListElement.initialize();
+					grUiListElement.list_id = strUiListSysId;
+					grUiListElement.position = nField;
+					grUiListElement.element = strElement;
+					grUiListElement.average_value = GetValue(vField,'average_value');
+					grUiListElement.max_value = GetValue(vField,'max_value');
+					grUiListElement.min_value = GetValue(vField,'min_value');
+					grUiListElement.sum = GetValue(vField,'sum');
+
+					var strUiListElementSysId = GlideRecordInsert(grUiListElement);
+					
+				}
+			}
+
+		}
+
+
+		// Set the new fields
+		for (var nField = 0; nField < aFields.length; nField++)
+		{
+			var vField = aFields[nField];
+
+			var strElement = '';
+			if (IsObject(vField) == false)
+			{
+				strElement = GetStringValue(vField);
+			}
+			else
+			{
+				strElement = GetStringValue(GetValue(vField,'element'));
+			}
+
+			var grUiListElement = new GlideRecord('sys_ui_list_element');
+			grUiListElement.initialize();
+			grUiListElement.list_id = grUiList.sys_id;
+			grUiListElement.position = nField;
+			grUiListElement.element = strElement;
+			grUiListElement.average_value = GetValue(vField,'average_value');
+			grUiListElement.max_value = GetValue(vField,'max_value');
+			grUiListElement.min_value = GetValue(vField,'min_value');
+			grUiListElement.sum = GetValue(vField,'sum');
+
+			var strUiListElementSysId = GlideRecordInsert(grUiListElement);
+			if (IsValidSysId(strUiListElementSysId) == false)
+			{
+				LogError('AppBuilderImplementBusinessProcess: Could not add element to UI List.');
+				return false;
+			}
+	
+		}
+
+		// FORM VIEW
+
+		var aFields = [
+			'.begin_split',
+			'number',
+			'.split',
+			'state',
+			'.end_split',
+			'short_description',
+			'description',
+			'comments',
+			'activity.xml'
+			];
+
+		var grUiForm = new GlideRecord('sys_ui_form');
+		grUiForm.addQuery('name','=',strTableName);
+		grUiForm.addQuery('view','=',grUiView.sys_id);
+		grUiForm.addNullQuery('sys_user');
+		grUiForm.query();
+		if (grUiForm.getRowCount() == 0)
+		{
+			var strUiFormSysId = RecordInsert(
+				'sys_ui_form',
+				{
+					sys_scope: strScopeSysId,
+					name: strTableName,
+					view: grUiView.sys_id,
+				});
+
+			if (IsValidSysId(strUiFormSysId) == false)
+			{
+				LogError('AppBuilderImplementBusinessProcess: Could not create sys_ui_form.');
+				return false;
+			}
+
+			var strUiSectionSysId = RecordInsert(
+				'sys_ui_section',
+				{
+					sys_scope: strScopeSysId,
+					name: strTableName,
+					view: grUiView.sys_id,
+				});
+
+			if (IsValidSysId(strUiSectionSysId) == false)
+			{
+				LogError('AppBuilderImplementBusinessProcess: Could not create sys_ui_section.');
+				return false;
+			}
+
+			var strUiFormSectionSysId = RecordInsert(
+				'sys_ui_form_section',
+				{
+					sys_ui_form: strUiFormSysId,
+					sys_ui_section: strUiSectionSysId,
+					position: 0
+				});
+
+			if (IsValidSysId(strUiFormSectionSysId) == false)
+			{
+				LogError('AppBuilderImplementBusinessProcess: Could not create sys_ui_form_section.');
+				return false;
+			}
+
+			var bResult = AppBuilderDefineUiSection(strUiSectionSysId,aFields);
+
+			if (bResult == false)
+			{
+				LogError('AppBuilderImplementBusinessProcess: Could not create sys_ui_element records.');
+				return false;
+			}
+		}
+	}
+
+
+	// APP SANITY
+
+	AppSanity(grApp);
+
+	return true;
+}]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-27 15:57:42</sys_created_on>
+        <sys_id>33a6cd0b2b37f6d09083fe395e91bfa9</sys_id>
+        <sys_mod_count>113</sys_mod_count>
+        <sys_name>AppBuilderImplementBusinessProcess</sys_name>
+        <sys_package display_value="DevTools" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="DevTools">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
+        <sys_update_name>sys_script_include_33a6cd0b2b37f6d09083fe395e91bfa9</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-09-08 14:16:59</sys_updated_on>
+        <x_snc_devtools_sys_ui_script/>
+    </sys_script_include>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>33a6cd0b2b37f6d09083fe395e91bfa9</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-03-27 15:57:41</sys_created_on>
+        <sys_id>5d19898f2b37f6d09083fe395e91bff0</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-03-27 15:57:41</sys_updated_on>
+        <table>sys_script_include</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

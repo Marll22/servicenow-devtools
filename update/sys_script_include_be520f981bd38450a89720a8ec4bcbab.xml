@@ -5,15 +5,25 @@
         <api_name>x_snc_devtools.HttpRequest</api_name>
         <caller_access/>
         <client_callable>false</client_callable>
-        <description>Performs a single synchronous http request.</description>
+        <description>Performs a single synchronous http request.&#13;
+The vInput parameter can either contain the target url as a string or a parameter object.&#13;
+Values in the parameter object are:&#13;
+- url: the url to be requested&#13;
+- method: the http verb to be used (e.g. "get", "post", etc.)&#13;
+- requestbody: the string to be sent as the request body. If provided the method is set to "post" no matter what is specified in the method parameter.&#13;
+- basicauth: An object containing values "username" and "password"&#13;
+- credential: The Sys Id of a credential record (can be OAuth 2.0 or Basic Auth)&#13;
+- response: A string to specify how the result should be returned by HttpRequest. If set to "RESTResponseV2" an object is returned if the request did not run into an exception, otherwise the function returns the response body.&#13;
+- headers: An array of objects representing a header. A header object should contain values "name" and "value".&#13;
+- mid_server: the name of a MID server to be used to relay the request.&#13;
+&#13;
+Recommeded temporary debug output:&#13;
+Debug([GetValue(params,'url'),ParseJson(strBody)]);</description>
+        <mobile_callable>false</mobile_callable>
         <name>HttpRequest</name>
+        <sandbox_callable>false</sandbox_callable>
         <script><![CDATA[function HttpRequest(vInput)
 {
-	var GetArrayValue = x_snc_devtools.GetArrayValue;
-	var GetStringValue = x_snc_devtools.GetStringValue;
-	var GetValue = x_snc_devtools.GetValue;
-	var IsObject= x_snc_devtools.IsObject;
-
 	var params = {};
 	var strUrl = '';
 	if (!IsObject(vInput))
@@ -26,20 +36,34 @@
 		strUrl = GetStringValue(GetValue(vInput,'url'));
 		if (strUrl == '')
 		{
+			LogError('HttpRequest: No url specified!');
 			return false;
 		}
 	}
 
-	var strRequestBody = GetStringValue(GetValue(params,'requestbody'));
-	var http = new sn_ws.RESTMessageV2();
-	if (strRequestBody == '')
+	if (IsValidUrl(strUrl) == false)
 	{
-		http.setHttpMethod("get");
+		LogError('HttpRequest: Url invalid: '+strUrl);
+		return false;
 	}
-	else
+
+	var http = new sn_ws.RESTMessageV2();
+
+	var strMethod = GetStringValue(GetValue(params,'method'));
+	if (strMethod == '')
 	{
-		http.setHttpMethod("post");
-		http.setRequestBody(strRequestBody)
+		strMethod = 'get';
+	}
+	http.setHttpMethod(strMethod);
+
+	var strRequestBody = GetStringValue(GetValue(params,'requestbody'));
+	if (strRequestBody != '')
+	{
+		if (strMethod == 'get')
+		{
+			http.setHttpMethod('post');
+		}
+		http.setRequestBody(strRequestBody);
 	}
 
 	var aHeaders = GetArrayValue(GetValue(params,'headers'));
@@ -50,22 +74,188 @@
 		var strValue = GetValue(header,'value');
 		http.setRequestHeader(strName, strValue);
 	}
+	
+	var strCredentialSysId = GetValue(params,'credential');
+	var oBasicAuth = GetValue(params,'basicauth');
+	if (IsValidSysId(strCredentialSysId) == true && IsObject(oBasicAuth) == true)
+	{
+			LogError(
+				'HttpRequest: Ambiguous authentication parameters');
+			return false;			
+	}
 
+	if (IsObject(oBasicAuth) == true)
+	{
+		var strUserName = GetStringValue(GetValue(oBasicAuth,'username'));
+		var strPassword = GetStringValue(GetValue(oBasicAuth,'password'));
+		if (strUserName != '')
+		{
+			http.setBasicAuth(strUserName,strPassword);
+		}
+	}
+
+	if (IsValidSysId(strCredentialSysId) == true)
+	{
+		var grCredential = GetRecord('discovery_credentials',strCredentialSysId);
+		if (IsValidRecord(grCredential) == false)
+		{
+			LogError('HttpRequest: Could not load credential record: "'+strCredentialSysId+'"');
+			return false;			
+		}
+
+		var strType = GetStringValue(grCredential.type);
+		if (strType == 'basic_auth')
+		{
+			var grCredential = GetRecord('basic_auth_credentials',strCredentialSysId);
+			if (IsValidRecord(grCredential) == false)
+			{
+				LogError(
+					'HttpRequest: Could not load Basic Auth credential record: "'+strCredentialSysId+'"');
+				return false;			
+			}
+
+			var provider = new sn_cc.StandardCredentialsProvider();
+			var credential = provider.getCredentialByID(grCredential.sys_id);
+		
+			http.setBasicAuth(
+				credential.getAttribute("user_name"),
+				credential.getAttribute("password"));
+		}
+		if (strType == 'oauth_2_0')
+		{
+			var grCredential = GetRecord('oauth_2_0_credentials',strCredentialSysId);
+			if (IsValidRecord(grCredential) == false)
+			{
+				LogError(
+					'HttpRequest: Could not load OAuth 2.0 credential record: "'+strCredentialSysId+'"');
+				return false;			
+			}			
+
+			var strProfileSysId = GetStringValue(grCredential.oauth_entity_profile);
+			
+			var grProfile = GetRecord('oauth_entity_profile',strProfileSysId);
+			if (IsValidRecord(grProfile) == false)
+			{
+				LogError(
+					'HttpRequest: Could not load OAuth2 profile record: "'+strProfileSysId+'"');
+				return false;			
+			}
+			try
+			{
+				http.setRequestorProfile('oauth_2_0_credentials',strCredentialSysId); 
+				http.setAuthenticationProfile('oauth2', strProfileSysId);
+			}
+			catch (e)
+			{
+				LogError(
+					'HttpRequest: Failed to initialize OAuth 2.0 authentication:\n'+RenderValue(e));
+				return false;			
+			}
+
+		}
+	}
+
+	var strMidServer = GetStringValue(GetValue(params,'mid_server'));
+	if (strMidServer != '')
+	{
+		var grAgent = new GlideRecord('ecc_agent');
+		grAgent.addQuery('name','=',strMidServer);
+		grAgent.query();
+		if (grAgent.getRowCount() > 1)
+		{
+			LogError(
+				'HttpRequest: Found more than one MID server with name: "'+strMidServer+'"');
+			return false;
+		}
+		if (grAgent.next() == false)
+		{
+			LogError(
+				'HttpRequest: Could find MID server named: "'+strMidServer+'"');
+			return false;
+		}
+		if (grAgent.status != 'Up')
+		{
+			LogError(
+				'HttpRequest: MID server "'+strMidServer+'" is not in status "Up"!');
+			return false;
+		}
+		try 
+		{
+			http.setMIDServer(strMidServer);	
+		}
+		catch (e)
+		{
+			LogError(
+				'HttpRequest: http.setMIDServer threw an exception: ' + RenderValue(e));
+			return false;
+		}
+
+	}
 	http.setEndpoint(strUrl);
-	var response = http.execute();
-	return response.getBody();
+	
+	var response = null;
+	try 
+	{
+		var response = http.execute();	
+	}
+	catch (e)
+	{
+		LogError(
+			'HttpRequest: RESTMessageV2::execute() threw an exception:\n' + RenderValue(e));
+		return false;
+	}
+
+	if (GetType(response) != 'RESTResponseV2')
+	{
+		LogError(
+			'HttpRequest: RESTMessageV2::execute() did not return a RESTResponseV2 object.');
+		return false;
+	}
+
+	var strResponse = GetStringValue(GetValue(vInput,'response'));
+	if (strResponse == 'RESTResponseV2')
+	{
+		return response;
+	}
+
+	var strBody = '';
+	
+	try
+	{
+		strBody = response.getBody();
+	}
+	catch (e)
+	{
+		LogError(
+			'HttpRequest: RESTResponseV2::getBody() threw an exception:\n' + RenderValue(e));
+		return false;
+	}
+
+	return strBody;
 }]]></script>
         <sys_class_name>sys_script_include</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2020-02-27 09:10:34</sys_created_on>
         <sys_id>be520f981bd38450a89720a8ec4bcbab</sys_id>
-        <sys_mod_count>4</sys_mod_count>
+        <sys_mod_count>53</sys_mod_count>
         <sys_name>HttpRequest</sys_name>
-        <sys_package display_value="DevTools WORK IN PROGRESS" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
+        <sys_package display_value="DevTools" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
         <sys_policy/>
-        <sys_scope display_value="DevTools WORK IN PROGRESS">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
+        <sys_scope display_value="DevTools">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
         <sys_update_name>sys_script_include_be520f981bd38450a89720a8ec4bcbab</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2021-11-13 20:17:42</sys_updated_on>
+        <sys_updated_on>2026-10-13 07:12:46</sys_updated_on>
+        <x_snc_devtools_sys_ui_script/>
     </sys_script_include>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>be520f981bd38450a89720a8ec4bcbab</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2025-08-15 12:40:51</sys_created_on>
+        <sys_id>d2e73af293d7e610959b7fda2bba108e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-08-15 12:40:51</sys_updated_on>
+        <table>sys_script_include</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

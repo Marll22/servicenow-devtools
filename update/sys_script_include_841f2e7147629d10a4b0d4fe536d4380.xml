@@ -6,7 +6,9 @@
         <caller_access/>
         <client_callable>false</client_callable>
         <description>Returns an object that contains all details of all tables, including a list of tables that are extended from a table if requested.</description>
+        <mobile_callable>false</mobile_callable>
         <name>GetAllTables</name>
+        <sandbox_callable>false</sandbox_callable>
         <script><![CDATA[function GetAllTables(bExtendingTables)
 {
 	bExtendingTables = GetBoolValue(bExtendingTables);
@@ -22,7 +24,17 @@
 		{
 			tables_by_sys_id[GetStringValue(grTables.sys_id)] = strTable; 
 		}
-		tables[strTable] = Clone(grTables);
+		var table = Clone(grTables);
+		delete table.sys_meta;
+		delete table.sys_created_on;
+		delete table.sys_created_by;
+		delete table.sys_updated_on;
+		delete table.sys_updated_by;
+		delete table.sys_update_name;
+		delete table.sys_mod_count;
+		delete table.sys_package;
+		delete table.sys_class_code;
+		tables[strTable] = table;
 	}
 	if (bExtendingTables == true)
 	{
@@ -36,7 +48,7 @@
 				var strSuperClassTable = tables_by_sys_id[strSuperClass];
 				var aExtendingTables = GetArrayValue(GetValue(tables,strSuperClassTable,'extending_tables'));
 				aExtendingTables.push(strTable);
-				tables[strSuperClassTable].extending_tables = aExtendingTables;
+				aExtendingTables = SetValue(aExtendingTables,tables,strSuperClassTable,'extending_tables');
 			}
 		}
 	}
@@ -47,13 +59,25 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-10-15 21:48:43</sys_created_on>
         <sys_id>841f2e7147629d10a4b0d4fe536d4380</sys_id>
-        <sys_mod_count>5</sys_mod_count>
+        <sys_mod_count>8</sys_mod_count>
         <sys_name>GetAllTables</sys_name>
-        <sys_package display_value="DevTools WORK IN PROGRESS" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
-        <sys_policy>read</sys_policy>
-        <sys_scope display_value="DevTools WORK IN PROGRESS">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
+        <sys_package display_value="DevTools" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="DevTools">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
         <sys_update_name>sys_script_include_841f2e7147629d10a4b0d4fe536d4380</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2022-10-16 07:43:47</sys_updated_on>
+        <sys_updated_on>2024-08-28 12:58:50</sys_updated_on>
+        <x_snc_devtools_sys_ui_script/>
     </sys_script_include>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>841f2e7147629d10a4b0d4fe536d4380</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2025-07-21 16:29:03</sys_created_on>
+        <sys_id>096c3a3a933a6210959b7fda2bba102b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-07-21 16:29:03</sys_updated_on>
+        <table>sys_script_include</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

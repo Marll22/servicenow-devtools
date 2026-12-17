@@ -4,13 +4,13 @@
             <element>name</element>
             <position>0</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>9dc62511dbfe5110f359c19115961934</sys_id>
+            <sys_created_on>2026-11-20 14:13:46</sys_created_on>
+            <sys_id>7bab5eefc3e41710ec129bcd2b0131f4</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
+            <sys_updated_on>2026-11-20 14:13:46</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -18,13 +18,13 @@
             <element>scope</element>
             <position>1</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>11c62511dbfe5110f359c19115961935</sys_id>
+            <sys_created_on>2026-11-20 14:13:46</sys_created_on>
+            <sys_id>ccbb5eefc3e41710ec129bcd2b0131f5</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
+            <sys_updated_on>2026-11-20 14:13:46</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -32,13 +32,13 @@
             <element>.split</element>
             <position>2</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>91c62511dbfe5110f359c19115961935</sys_id>
+            <sys_created_on>2026-11-20 14:13:46</sys_created_on>
+            <sys_id>88bb5eefc3e41710ec129bcd2b0131f6</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
+            <sys_updated_on>2026-11-20 14:13:46</sys_updated_on>
             <sys_user/>
             <type>.split</type>
         </sys_ui_element>
@@ -46,13 +46,13 @@
             <element>version</element>
             <position>3</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>15c62511dbfe5110f359c19115961935</sys_id>
+            <sys_created_on>2026-11-20 14:13:46</sys_created_on>
+            <sys_id>44bb5eefc3e41710ec129bcd2b0131f7</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
+            <sys_updated_on>2026-11-20 14:13:46</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -60,13 +60,13 @@
             <element>js_level</element>
             <position>4</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>95c62511dbfe5110f359c19115961935</sys_id>
+            <sys_created_on>2026-11-20 14:13:46</sys_created_on>
+            <sys_id>00bb5eefc3e41710ec129bcd2b0131f8</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
+            <sys_updated_on>2026-11-20 14:13:46</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -74,13 +74,13 @@
             <element>.end_split</element>
             <position>5</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>19c62511dbfe5110f359c19115961935</sys_id>
+            <sys_created_on>2026-11-20 14:13:46</sys_created_on>
+            <sys_id>c8bb5eefc3e41710ec129bcd2b0131f8</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
+            <sys_updated_on>2026-11-20 14:13:46</sys_updated_on>
             <sys_user/>
             <type>.end_split</type>
         </sys_ui_element>
@@ -88,13 +88,13 @@
             <element>short_description</element>
             <position>6</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>99c62511dbfe5110f359c19115961935</sys_id>
+            <sys_created_on>2026-11-20 14:13:46</sys_created_on>
+            <sys_id>84bb5eefc3e41710ec129bcd2b0131f9</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
+            <sys_updated_on>2026-11-20 14:13:46</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -102,13 +102,13 @@
             <element>.begin_split</element>
             <position>7</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>1dc62511dbfe5110f359c19115961935</sys_id>
+            <sys_created_on>2026-11-20 14:13:47</sys_created_on>
+            <sys_id>40bb5eefc3e41710ec129bcd2b0131fa</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
+            <sys_updated_on>2026-11-20 14:13:47</sys_updated_on>
             <sys_user/>
             <type>.begin_split</type>
         </sys_ui_element>
@@ -116,69 +116,69 @@
             <element>x_snc_devtools_maintainer</element>
             <position>8</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>9dc62511dbfe5110f359c19115961935</sys_id>
+            <sys_created_on>2026-11-20 14:13:47</sys_created_on>
+            <sys_id>0cbb5eefc3e41710ec129bcd2b0131fa</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
+            <sys_updated_on>2026-11-20 14:13:47</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>x_snc_devtools_documentation_url</element>
+            <position>9</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-20 14:13:47</sys_created_on>
+            <sys_id>c4bb5eefc3e41710ec129bcd2b0131fb</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-20 14:13:47</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>x_snc_devtools_showstopper</element>
+            <position>10</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-20 14:13:47</sys_created_on>
+            <sys_id>80bb5eefc3e41710ec129bcd2b0131fc</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-20 14:13:47</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>.split</element>
-            <position>9</position>
+            <position>11</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>11c62511dbfe5110f359c19115961936</sys_id>
+            <sys_created_on>2026-11-20 14:13:47</sys_created_on>
+            <sys_id>4cbb5eefc3e41710ec129bcd2b0131fc</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
+            <sys_updated_on>2026-11-20 14:13:47</sys_updated_on>
             <sys_user/>
             <type>.split</type>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>x_snc_devtools_maintainer_email</element>
-            <position>10</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>91c62511dbfe5110f359c19115961936</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
-            <sys_user/>
-            <type/>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>.end_split</element>
-            <position>11</position>
-            <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>15c62511dbfe5110f359c19115961936</sys_id>
-            <sys_mod_count>0</sys_mod_count>
-            <sys_ui_formatter/>
-            <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
-            <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
-            <sys_user/>
-            <type>.end_split</type>
-        </sys_ui_element>
-        <sys_ui_element action="INSERT_OR_UPDATE">
-            <element>x_snc_devtools_documentation_url</element>
             <position>12</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>95c62511dbfe5110f359c19115961936</sys_id>
+            <sys_created_on>2026-11-20 14:13:47</sys_created_on>
+            <sys_id>08bb5eefc3e41710ec129bcd2b0131fd</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
+            <sys_updated_on>2026-11-20 14:13:47</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -186,13 +186,55 @@
             <element>x_snc_devtools_repo_url</element>
             <position>13</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2022-10-26 13:28:18</sys_created_on>
-            <sys_id>19c62511dbfe5110f359c19115961936</sys_id>
+            <sys_created_on>2026-11-20 14:13:47</sys_created_on>
+            <sys_id>d0bb5eefc3e41710ec129bcd2b0131fe</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2022-10-26 13:28:18</sys_updated_on>
+            <sys_updated_on>2026-11-20 14:13:47</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>x_snc_devtools_type</element>
+            <position>14</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-20 14:13:47</sys_created_on>
+            <sys_id>50bb9eefc3e41710ec129bcd2b01313d</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-20 14:13:47</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>.end_split</element>
+            <position>15</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-20 14:13:47</sys_created_on>
+            <sys_id>1cbb9eefc3e41710ec129bcd2b01313d</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-20 14:13:47</sys_updated_on>
+            <sys_user/>
+            <type>.end_split</type>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>x_snc_devtools_showstopper_details</element>
+            <position>16</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-11-20 14:13:47</sys_created_on>
+            <sys_id>d4bb9eefc3e41710ec129bcd2b01313e</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="NULL" display_value="" name="sys_app" sys_domain="global" view="75e08353dbbf0450ba15a35305961913">f466eddddbbe5110f359c1911596192c</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-11-20 14:13:47</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
@@ -210,9 +252,9 @@
             <sys_mod_count>0</sys_mod_count>
             <sys_name>sys_app</sys_name>
             <sys_overrides/>
-            <sys_package display_value="DevTools WORK IN PROGRESS" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
+            <sys_package display_value="DevTools" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
             <sys_policy/>
-            <sys_scope display_value="DevTools WORK IN PROGRESS">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
+            <sys_scope display_value="DevTools">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
             <sys_update_name>sys_ui_section_f466eddddbbe5110f359c1911596192c</sys_update_name>
             <sys_updated_by>admin</sys_updated_by>
             <sys_updated_on>2022-10-26 13:26:37</sys_updated_on>

@@ -7,10 +7,12 @@
         <client_callable>false</client_callable>
         <description>Makes a number of changes to OOTB records to remove or hide not needed features. Use with great care! Undoing some of these changes might be difficult.&#13;
 For safety reasons the current date (as an iso formatted string) must be passed as a parameter.  </description>
+        <mobile_callable>false</mobile_callable>
         <name>InstanceReset</name>
+        <sandbox_callable>false</sandbox_callable>
         <script><![CDATA[function InstanceReset(strSafetyToken)
 {
-	strSafetyToken = GetStringValue(strSafetyToken);
+	strSafetyToken = GetStringValue(strSafetyToken);   
 	
 	var installer = new InstallerAPI('Instance Reset');
 	
@@ -18,6 +20,9 @@ For safety reasons the current date (as an iso formatted string) must be passed 
 	{
 		installer.FatalError('Invalid safety token!');
 	}
+	
+	// Deactivate popup regarding usage analytics
+	installer.SetProperty('glide.analytics.user.consent.popup.disabled','true'); 
 	
 	// Submit button on sys_metadata
 	installer.ActivateUiAction('557cc440bf0121000ba9dc2ecf073992',false);
@@ -28,18 +33,22 @@ For safety reasons the current date (as an iso formatted string) must be passed 
 	// Global Update button
 	installer.ActivateUiAction('42df02e20a0a0b340080e61b551f2909',false);
 
+	// Copy Test Suite button
+	installer.ActivateUiAction('90f16745e7223300571927d8d2f6a969',false);
+	
 	
 	// Deactivate Service Portals
 	var grSP = new GlideRecord('sp_portal');
+	grSP.addQuery('sys_policy','!=','read');
 	grSP.query();
 	while (grSP.next())
 	{
-		if (  grSP.title != 'Mobile Employee Service Portal'
-		   && grSP.title != 'Service Workspace Portal'
-		   && grSP.url_suffix != 'sp_config')
-		{
+//		if (  grSP.title != 'Mobile Employee Service Portal'
+//		   && grSP.title != 'Service Workspace Portal'
+//		   && grSP.url_suffix != 'sp_config')
+//		{
 			installer.ActivateServicePortal(grSP.sys_id,false);
-		}
+//		}
 	}
 
 	// Self Service Menu
@@ -59,23 +68,81 @@ For safety reasons the current date (as an iso formatted string) must be passed 
 
 	// App Engine
 	installer.ActivateAppMenu('dc61043ec34020100389006c2840dd50',false);
+	installer.ActivateAppMenu('f4da84ebb73220107517b9708e11a9b0',false);
 	
+	// Content Taxonomy
+	installer.ActivateAppMenu('4e35fb5ac7572010fedf0bcbe2c260a2',false);
 	
-	installer.Finish();
+	// Usage Tracking Consent
+	installer.ActivateAppMenu('6f6a53f20f323010249e8da585767eca',false);	
 	
-	return true;
+	// Vault Products
+	installer.ActivateAppMenu('4bd3c60c3425c110f877d77d96593388',false);	
+	
+	// Adoption Services
+	installer.ActivateAppMenu('3e36be83530010109c22ddeeff7b124e',false);	
+	
+	// Skills
+	installer.ActivateAppMenu('488d3ed2ac10017362c07e178e3e36c7',false);
+	
+	// Diagram Builder
+	installer.ActivateAppMenu('eb4fcaa2532210105accddeeff7b12d6',false);
+
+	// Process Mining
+	// Does not work due to the read-only access policy of the record. Defect filed: DEF0620647
+	installer.ActivateAppMenu('1571cf37d7213300fa6c0c12ce61038f',false);
+
+
+	// Platform Analytics
+	installer.ActivateAppMenu('c9c745434dd83110f877856d195aa96c',false);
+
+	// ServiceNow AI Lens
+	installer.ActivateAppMenu('0749b2a77763121022b7fdf5ec5a99dd',false);
+
+	// Experimentation Framework
+	installer.ActivateAppMenu('ca53d8c3ff102210c7dcffffffffff84',false);
+
+	// Documents
+	installer.ActivateAppMenu('8cad11650f31201048e74b398b767e14',false);
+
+
+
+	// Authentication Factors / Soft PIN / Enroll
+	installer.ActivateModule('fdfcc649ff0032108a03ffffffffffac',false);
+
+
+	// Process Mining Workspace
+	installer.ActivateUXApplication('ae7a921553312010e7cdddeeff7b12ec',false);
+
+
+	// On-Call Schedule - Gaps and Conflicts
+	installer.ActivateNotification('5d7cfc2273602300cbb654eb7df6a7ce',false);
+
+	return installer.Finish();
 }]]></script>
         <sys_class_name>sys_script_include</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2022-04-23 17:48:08</sys_created_on>
         <sys_id>6a9964a1db8b4190bcced03cd3961945</sys_id>
-        <sys_mod_count>13</sys_mod_count>
+        <sys_mod_count>41</sys_mod_count>
         <sys_name>InstanceReset</sys_name>
-        <sys_package display_value="DevTools WORK IN PROGRESS" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
-        <sys_policy>read</sys_policy>
-        <sys_scope display_value="DevTools WORK IN PROGRESS">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
+        <sys_package display_value="DevTools" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="DevTools">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
         <sys_update_name>sys_script_include_6a9964a1db8b4190bcced03cd3961945</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2022-05-16 18:44:08</sys_updated_on>
+        <sys_updated_on>2026-05-15 08:54:20</sys_updated_on>
+        <x_snc_devtools_sys_ui_script/>
     </sys_script_include>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>6a9964a1db8b4190bcced03cd3961945</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2025-04-28 08:04:12</sys_created_on>
+        <sys_id>0343a077938de210959b7fda2bba1033</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-04-28 08:04:12</sys_updated_on>
+        <table>sys_script_include</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

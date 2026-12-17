@@ -10,8 +10,8 @@ DevTools.prototype = {
 
 	GetParentRecord: function(grRecord)
 	{
-		var IsValidFunction = x_snc_devtools.IsValidFunction;
-		if (IsValidFunction(x_this_app_scope.DevToolsGetParentRecord))
+		var IsFunction = x_snc_devtools.IsFunction;
+		if (IsFunction(x_this_app_scope.DevToolsGetParentRecord))
 		{
 			return DevToolsGetParentRecord(grRecord);
 		}
@@ -20,8 +20,8 @@ DevTools.prototype = {
 
 	GetLinkDirectory: function(linkdirectory)
 	{
-		var IsValidFunction = x_snc_devtools.IsValidFunction;
-		if (IsValidFunction(x_this_app_scope.DevToolsGetLinkDirectory))
+		var IsFunction = x_snc_devtools.IsFunction;
+		if (IsFunction(x_this_app_scope.DevToolsGetLinkDirectory))
 		{
 			return DevToolsGetLinkDirectory(linkdirectory);
 		}
@@ -30,13 +30,86 @@ DevTools.prototype = {
 
 	GetFormatConfig: function(grRecord)
 	{
-		var IsValidFunction = x_snc_devtools.IsValidFunction;
-		if (IsValidFunction(x_this_app_scope.DevToolsGetFormatConfig))
+		var IsFunction = x_snc_devtools.IsFunction;
+		if (IsFunction(x_this_app_scope.DevToolsGetFormatConfig))
 		{
 			return DevToolsGetFormatConfig(grRecord);
 		}
 		return false;
 	},	
+	
+	GetApplicationStatus: function(status)
+	{
+		var IsFunction = x_snc_devtools.IsFunction;
+		if (IsFunction(x_this_app_scope.DevToolsGetApplicationStatus))
+		{
+			status = DevToolsGetApplicationStatus(status);
+		}
+		return status;
+	},		
+
+	RenderDebugDump: function()
+	{
+		var IsFunction = x_snc_devtools.IsFunction;
+		var strDebug = '';
+		if (IsFunction(x_this_app_scope.DevToolsRenderDebugDump))
+		{
+			strDebug = x_snc_devtools.GetStringValue(DevToolsRenderDebugDump());
+		}
+		return strDebug;
+	},		
+	
+	GetInstancePipelineName: function(strInstanceName)
+	{
+		var IsFunction = x_snc_devtools.IsFunction;
+		var strInstancePipelineName = '';
+		if (IsFunction(x_this_app_scope.DevToolsGetInstancePipelineName))
+		{
+			strInstancePipelineName =
+				x_snc_devtools.GetStringValue(DevToolsGetInstancePipelineName(strInstanceName));
+		}
+		return strInstancePipelineName;	
+	},
+
+	GetEncodedQueryToPreventUselessChecks: function(rules)
+	{
+		var IsFunction = x_snc_devtools.IsFunction;
+		if (IsFunction(x_this_app_scope.DevToolsGetEncodedQueryToPreventUselessChecks))
+		{
+			return DevToolsGetEncodedQueryToPreventUselessChecks(rules);
+		}
+		return rules;
+	},	
+
+	AppVersionBaselineOnFinish: function(params)
+	{
+		var IsFunction = x_snc_devtools.IsFunction;
+		if (IsFunction(x_this_app_scope.DevToolsAppVersionBaselineOnFinish))
+		{
+			return DevToolsAppVersionBaselineOnFinish(params);
+		}
+		return false;
+	},			
+
+	Prompt: function(vPrompt)
+	{
+		var IsFunction = x_snc_devtools.IsFunction;
+		if (IsFunction(x_this_app_scope.DevToolsPrompt))
+		{
+			return DevToolsPrompt(vPrompt);
+		}
+		return false;
+	},	
+
+	IsTechnicalUser: function(grUser)
+	{
+		var IsFunction = x_snc_devtools.IsFunction;
+		if (IsFunction(x_this_app_scope.DevToolsIsTechnicalUser))
+		{
+			return DevToolsIsTechnicalUser(grUser);
+		}
+		return false;
+	},				
 
 	
 	type: 'DevTools'
@@ -47,13 +120,24 @@ DevTools.prototype = {
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2021-09-16 09:19:01</sys_created_on>
         <sys_id>e3a183be1bae7010edf3642aab4bcbdc</sys_id>
-        <sys_mod_count>14</sys_mod_count>
+        <sys_mod_count>26</sys_mod_count>
         <sys_name>DevTools</sys_name>
-        <sys_package display_value="DevTools WORK IN PROGRESS" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
+        <sys_package display_value="DevTools" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
         <sys_policy/>
-        <sys_scope display_value="DevTools WORK IN PROGRESS">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
+        <sys_scope display_value="DevTools">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
         <sys_update_name>sys_extension_point_e3a183be1bae7010edf3642aab4bcbdc</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2021-12-17 17:31:01</sys_updated_on>
+        <sys_updated_on>2025-08-07 11:25:24</sys_updated_on>
     </sys_extension_point>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>e3a183be1bae7010edf3642aab4bcbdc</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2025-08-07 11:25:24</sys_created_on>
+        <sys_id>cfe9d1549397a250959b7fda2bba10dc</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-08-07 11:25:24</sys_updated_on>
+        <table>sys_extension_point</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

@@ -5,32 +5,66 @@
         <api_name>x_snc_devtools.DevToolsClientAPI</api_name>
         <caller_access/>
         <client_callable>true</client_callable>
-        <description>The DevToolsClientAPI is a client callable proxy for ajax calls to some of the functions provided by DevTools.</description>
+        <description>The DevToolsClientAPI is a client callable proxy for ajax calls to some of the functions provided by DevTools.
+|
+Methods:
+* GetParentTable()
+* GetTableFromSysId()
+* GetFormatConfig()
+* GetAllTables()
+* SetScopeForSystemPropertiesUI()
+* InstanceScanSuiteOnApp()
+* InstanceScanIsRunning()
+* GetTestRecord()
+* CreateTestForRecord()
+* GetSharedApplicationRecord()
+* CreateUserByEmail()
+* CreateTechnicalUser()
+* CreateTestUser()
+* AppVersionBaselineIsRunning()
+* AppVersionBaselineGetMessage()
+* AppVersionBaselineCheckReleaseNotes()
+* GetAppRecordsWithCredentialPollution()
+* GetAppUncommittedFiles()
+* GetAppUncommittedFilesCount()
+* GetAppBranches()
+* AddScriptTestStep()
+* start()</description>
+        <mobile_callable>false</mobile_callable>
         <name>DevToolsClientAPI</name>
+        <sandbox_callable>true</sandbox_callable>
         <script><![CDATA[var DevToolsClientAPI = Class.create();
 DevToolsClientAPI.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
 {
 	GetParentTable: function()
 	{
-		var strTable = GetStringValue(this.getParameter('sysparm_table'));
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}			
+		var strTable = GetParam('table',IsValidTable,this);
 		return GetParentTable(strTable);
 	},
 	
 	GetTableFromSysId: function()
 	{
-		var strSysId = GetStringValue(this.getParameter('sysparm_sys_id'));
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}			
+		var strSysId = GetParam('sys_id',IsValidSysId,this);
 		return GetTableFromSysId(strSysId);
 	},
-	
+
 	GetFormatConfig: function()
 	{
 		if (AppGetProperty('ui.formatting') == false)
 		{
 			return false;
 		}
-		var strTable = GetStringValue(this.getParameter('sysparm_table'));
-		var strSysId = GetStringValue(this.getParameter('sysparm_sys_id'));
-		var strRecords = GetStringValue(this.getParameter('sysparm_records'));
+		var strTable = GetParam('table',IsValidTable,this);
+		var strSysId = GetParam('sys_id',IsValidSysId,this);
+		var strRecords = GetParam('records',IsValidJson,this);
 		if (strTable == 'syslog_app_scope')
 		{
 			return false;
@@ -44,15 +78,356 @@ DevToolsClientAPI.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
 		{
 			var formatconfig = GetFormatConfig(strTable,strSysId);
 		}
-		return JSON.stringify(formatconfig);
+		return MakeJson(formatconfig);
 	},
-	
+
 	GetAllTables: function()
 	{
-		var bExtendingTables = GetBoolValue(this.getParameter('sysparm_extending_tables'));
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}			
+		var bExtendingTables = GetBoolValue(GetParam('extending_tables',IsValidBoolString,this));
 		var tables = GetAllTables(bExtendingTables);
-		return JSON.stringify(tables);
+		return MakeJson(tables);
 	},
+	
+	SetScopeForSystemPropertiesUI: function()
+	{
+		var strCategory = GetParam('category',IsValidName,this);
+		if (strCategory != '')
+		{
+			var grSPC = new GlideRecord('sys_properties_category');
+			grSPC.addQuery('name','=',strCategory);
+			grSPC.query();
+			if (grSPC.next() == true)
+			{
+				var strCategoryScope = GetStringValue(grSPC.sys_scope); 
+				var strCurrentScope = GetCurrentScope();
+				if (strCategoryScope != strCurrentScope)
+				{
+					SetCurrentScope(strCategoryScope);
+					return true;
+				}
+			}
+		}
+		return false;	
+	},
+	
+	InstanceScanSuiteOnApp: function()
+	{
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}			
+		var strSuiteSysId = GetParam('suite',IsValidSysId,this);
+		var strAppSysId = GetParam('app',IsValidSysId,this);
+		var bDetailed = GetBoolValue(GetParam('detailed',IsValidBoolString,this));
+		
+		var result = InstanceScanSuiteOnApp(strSuiteSysId, strAppSysId, bDetailed);
+		
+		return MakeJson(result);
+	},
+	
+	InstanceScanIsRunning: function()
+	{
+		var bIsRunning = InstanceScanIsRunning();
+		return bIsRunning;
+	},
+	
+	GetTestRecord: function()
+	{
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}
+		var strTable = GetParam('table',IsValidTable,this);
+		var strSysId = GetParam('sys_id',IsValidSysId,this);
+		var grRecord = GetRecord(strTable,strSysId);
+		if (IsValidRecord(grRecord) == false)
+		{
+			return false;
+		}
+		var grTest = GetTestRecord(grRecord);
+		return MakeJson(grTest);
+	},
+
+	CreateTestForRecord: function()
+	{
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}
+		var strTable = GetParam('table',IsValidTable,this);
+		var strSysId = GetParam('sys_id',IsValidSysId,this);
+		var grRecord = GetRecord(strTable,strSysId);
+		if (IsValidRecord(grRecord) == false)
+		{
+			return false;
+		}
+		var strTestSysId = CreateTestForRecord(grRecord);
+		return strTestSysId;
+	},
+
+
+
+	GetSharedApplicationRecord: function()
+	{
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}		
+		var vAppOrSysId = GetParam('app_or_sys_id',IsValidAppIdentifierString,this);
+		var grSharedApp = GetSharedApplicationRecord(vAppOrSysId);
+		return MakeJson(grSharedApp);
+	},
+	
+	CreateUserByEmail: function()
+	{
+		if (gs.hasRole('user_admin') == false)
+		{
+			return false;
+		}		
+		var strEmail = GetParam('email',IsValidEmail,this);
+		var strGroups = GetProperty('devtools.createuserbyemail.groups');
+		var aGroups = GetArrayValue(strGroups);
+		var strUserSysId = CreateUserByEmail(strEmail,aGroups);
+		return strUserSysId;		
+	},
+	
+	CreateTechnicalUser: function()
+	{
+		if (gs.hasRole('user_admin') == false)
+		{
+			return false;
+		}
+		var strName = GetParam('user_name',IsValidName,this);
+		var strUserSysId = CreateTechnicalUser(strName);
+		return strUserSysId;		
+	},	
+
+	CreateTestUser: function()
+	{
+		if (gs.hasRole('user_admin') == false)
+		{
+			return false;
+		}
+		var strName = GetParam('user_name',IsValidName,this);
+		var strUserSysId = CreateTestUser(strName);
+		return strUserSysId;		
+	},		
+
+	AppVersionBaselineIsRunning: function()
+	{
+		return AppVersionBaselineIsRunning();
+	},
+
+	AppVersionBaselineGetMessage: function()
+	{
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}			
+		var strAppSysId = GetParam('app_sys_id',IsValidSysId,this);
+		if (IsAppShared(strAppSysId) == true)
+		{
+			var strMessage = GetStringValue(AppGetProperty('baseline.sharedapp.message'));
+		}
+		else
+		{
+			var strMessage = GetStringValue(AppGetProperty('baseline.message'));
+		}
+		return MakeJson(strMessage);
+	},
+
+	AppVersionBaselineCheckReleaseNotes: function()
+	{
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}			
+		var strAppSysId = GetParam('app_sys_id',IsValidSysId,this);
+		var bResult = AppVersionBaselineCheckReleaseNotes(strAppSysId);
+		return MakeJson(bResult);		
+	},	
+
+	GetAppRecordsWithCredentialPollution: function()
+	{
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}			
+		var strAppSysId = GetParam('app_sys_id',IsValidSysId,this);
+		var aPollutedRecords = GetAppRecordsWithCredentialPollution(strAppSysId);
+		return MakeJson(aPollutedRecords);		
+	},	
+
+	GetAppUncommittedFiles: function()
+	{
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}			
+		var strAppSysId = GetParam('app_sys_id',IsValidSysId,this);
+		var aUncommittedFiles = GetAppUncommittedFiles(strAppSysId);
+		var strJson = MakeJson(aUncommittedFiles);
+		return strJson;		
+	},	
+
+	GetAppUncommittedFilesCount: function()
+	{
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}			
+		var strAppSysId = GetParam('app_sys_id',IsValidSysId,this);
+		var nUncommittedFilesCount = GetAppUncommittedFilesCount(strAppSysId);
+		return MakeJson(nUncommittedFilesCount);
+	},		
+
+	GetAppBranches: function()
+	{
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}			
+		var strAppSysId = GetParam('app_sys_id',IsValidSysId,this);
+		var aBranches = GetAppBranches(strAppSysId);
+		return MakeJson(aBranches);		
+	},	
+
+	AddScriptTestStep: function()
+	{
+		if (gs.hasRole('admin') == false)
+		{
+			return false;
+		}		
+		var strTestSysId = GetParam('test_sys_id',IsValidSysId,this);
+		var strStepSysId = AddScriptTestStep(strTestSysId);
+		return MakeJson(strStepSysId);
+	},
+
+	start: function()
+	{
+		if (gs.hasRole('admin') == false)
+		{
+			return '';
+		}
+
+		var strWorkerId = '';
+		var strTrackerSourceTable = '';
+		var strTrackerType = '';
+
+		var strCommand = GetParam('command',IsSnakeCase,this);
+		if (strCommand == 'app_version_baseline')
+		{
+			var strAppSysId = GetParam('app_sys_id',IsValidSysId,this);
+			if (strAppSysId == '')
+			{
+				LogError('DevToolsClientAPI.start(): AppVersionBaseline: no app_sys_id specified.');
+				return '';
+			}
+			var grApp = GetAppRecord(strAppSysId);
+			if (IsValidRecord(grApp) == false)
+			{
+				LogError('DevToolsClientAPI.start(): AppVersionBaseline: App not found.');
+				return '';
+			}
+			var strVersion = GetParam('version',IsValidVersion,this);
+			if (strVersion != grApp.version)
+			{
+				LogError('DevToolsClientAPI.start(): AppVersionBaseline: Version mismatch.');
+				return '';		
+			}
+
+			strTrackerSourceTable = 'sys_app';
+			strTrackerType = 'app_version_baseline';
+	
+			if (AppVersionBaselineIsRunning() == true)
+			{
+				LogError('DevToolsClientAPI.start(): AppVersionBaseline: Already running.');
+				return '';
+			}
+
+			var strProgressName = "Creating a new version baseline for application "+GetCleanAppName(grApp.name)+' '+grApp.version;
+
+			var params = {};
+			params['strAppSysId'] = strAppSysId;
+
+			strWorkerId = StartWorker(
+				strProgressName,
+				'x_snc_devtools.DevToolsWorkerAPI',
+				'AppVersionBaseline',
+				params);
+		}
+		else if (strCommand == 'source_control_commit')
+		{
+			var strAppSysId = GetParam('app_sys_id',IsValidSysId,this);
+			if (strAppSysId == '')
+			{
+				LogError('DevToolsClientAPI.start(): SourceControlCommitToCurrentBranch: no app_sys_id specified.');
+				return '';
+			}
+			var grApp = GetAppRecord(strAppSysId);
+			if (IsValidRecord(grApp) == false)
+			{
+				LogError('DevToolsClientAPI.start(): SourceControlCommitToCurrentBranch: App not found.');
+				return '';
+			}
+
+			var strMessage = GetParam('message',null,this);
+
+			strTrackerSourceTable = 'sys_app';
+			strTrackerType = '';
+
+			var strCurrentBranch = GetAppCurrentBranch(grApp);
+	
+			var strProgressName =
+				'Committing files to branch "'+strCurrentBranch+'" for app: '
+				+GetCleanAppName(grApp.name);
+
+			var params = {};
+			params['strAppSysId'] = strAppSysId;
+			params['strMessage'] = strMessage;
+			params['bAppSanity'] = true;
+
+			strWorkerId = StartWorker(
+				strProgressName,
+				'x_snc_devtools.DevToolsWorkerAPI',
+				'SourceControlCommitToCurrentBranch',
+				params);
+		}
+		else
+		{
+			LogError('DevToolsClientAPI.start(): Unknown command: "'+strCommand+'"!');
+		}
+
+		
+		if (strWorkerId == '')
+		{
+			return '';
+		}
+
+		var nCountDown = 100;
+		while (nCountDown > 0)
+		{
+			var grTracker = new GlideRecord('sys_execution_tracker');
+			grTracker.orderByDesc('sys_created_on');
+			grTracker.addQuery('source_table','=',strTrackerSourceTable);
+			grTracker.addQuery('type','=',strTrackerType);
+			grTracker.addQuery('parent','=','');
+			grTracker.addQuery('state', 'IN', '0,1');
+			grTracker.query();
+			if (grTracker.next())
+			{
+				return GetStringValue(grTracker.sys_id);
+			}
+			nCountDown--;
+		}
+		
+		return strWorkerId;
+	},
+			
 
     type: 'DevToolsClientAPI'
 });]]></script>
@@ -60,13 +435,25 @@ DevToolsClientAPI.prototype = Object.extendsObject(global.AbstractAjaxProcessor,
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2021-10-12 13:47:51</sys_created_on>
         <sys_id>7357b9131b8bb090edf3642aab4bcb10</sys_id>
-        <sys_mod_count>32</sys_mod_count>
+        <sys_mod_count>158</sys_mod_count>
         <sys_name>DevToolsClientAPI</sys_name>
-        <sys_package display_value="DevTools WORK IN PROGRESS" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
-        <sys_policy>read</sys_policy>
-        <sys_scope display_value="DevTools WORK IN PROGRESS">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
+        <sys_package display_value="DevTools" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="DevTools">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
         <sys_update_name>sys_script_include_7357b9131b8bb090edf3642aab4bcb10</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2022-10-16 15:12:48</sys_updated_on>
+        <sys_updated_on>2026-09-15 13:44:01</sys_updated_on>
+        <x_snc_devtools_sys_ui_script/>
     </sys_script_include>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>7357b9131b8bb090edf3642aab4bcb10</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2025-04-30 07:13:58</sys_created_on>
+        <sys_id>e2fae29c93dda610959b7fda2bba1017</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-04-30 07:13:58</sys_updated_on>
+        <table>sys_script_include</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

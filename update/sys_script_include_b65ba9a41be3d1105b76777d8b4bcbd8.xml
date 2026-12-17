@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_snc_devtools.IsTestRunning</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>Returns true if the current execution context is an ATF test. False if not.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>IsTestRunning</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[function IsTestRunning(strContext)
+{
+	// 1. Attempt: via callstack: if a script from atf_test_step is in the stack, we're called from an ATF
+	var aCallStack = GetCallStack();
+	for (var nLevel = 0; nLevel < aCallStack.length; nLevel++)
+	{
+		var level = aCallStack[nLevel];
+		if (GetValue(level,'sys_class_name') == 'sys_atf_step')
+		{
+			return true;
+		}
+	}
+	
+	strContext = GetStringValue(strContext);
+	if (strContext == '')
+	{
+		strContext = 'unspecified';
+	}
+	if (IsSnakeCase(strContext) == false)
+	{
+		strContext = 'unspecified';
+	}
+	
+	// 2. Attempt: Did TestAPI set the transaction cache value?
+	var transactionCache = new x_snc_devtools.TransactionCacheAPI('DEVTOOLS');
+	var bTestRunning = transactionCache.GetItem('atf_running');
+	if (bTestRunning == true)
+	{
+		return true;
+	}
+
+	// 3. Attempt: Check if there are sys_atf_test_result records in status "running"?
+	var grTestResults = new GlideRecord('sys_atf_test_result');
+	grTestResults.addQuery('status','=','running');
+	grTestResults.query();
+	if (grTestResults.getRowCount() > 0)
+	{
+		return true;
+	}
+
+/*
+	// 3. Attempt: Did TestAPI set the temporary global system property?
+	var bTestRunning = GetBoolValue(GetProperty('devtools.atf.running.'+strContext));
+	if (bTestRunning == true)
+	{
+		return true;
+	}
+*/
+	
+	return false;
+}]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2022-11-30 12:41:13</sys_created_on>
+        <sys_id>b65ba9a41be3d1105b76777d8b4bcbd8</sys_id>
+        <sys_mod_count>14</sys_mod_count>
+        <sys_name>IsTestRunning</sys_name>
+        <sys_package display_value="DevTools" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="DevTools">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
+        <sys_update_name>sys_script_include_b65ba9a41be3d1105b76777d8b4bcbd8</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-10-02 10:57:14</sys_updated_on>
+        <x_snc_devtools_sys_ui_script/>
+    </sys_script_include>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>b65ba9a41be3d1105b76777d8b4bcbd8</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2025-05-13 14:39:57</sys_created_on>
+        <sys_id>52bd83ec93edea10ae97b4aa6aba1061</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-05-13 14:39:57</sys_updated_on>
+        <table>sys_script_include</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

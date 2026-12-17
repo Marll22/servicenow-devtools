@@ -6,11 +6,40 @@
         <caller_access/>
         <client_callable>false</client_callable>
         <description>Returns the DevTools link directory with many useful links for admins and developers.</description>
+        <mobile_callable>false</mobile_callable>
         <name>GetLinkDirectory</name>
+        <sandbox_callable>false</sandbox_callable>
         <script><![CDATA[function GetLinkDirectory()
 {
 	var linkdirectory =
 		{
+			'IDEs':
+			[
+				{
+					title: 'ServiceNow Studio',
+					url: '/now/servicenow-studio/'
+				},
+				{
+					title: 'Classic Studio',
+					url: '$studio.do'
+				},
+				{
+					title: 'Workflow Studio',
+					url: '/now/workflow-studio/'
+				},
+				{
+					title: 'UI Builder',
+					url: '/now/builder/ui/'
+				},
+				{
+					title: 'Service Portal Config',
+					url: '/sp_config'
+				},			
+				{
+					title: 'ATF Test Suites',
+					table: 'sys_atf_test_suite'
+				}	
+			],
 			'Organization':
 			[
 				{
@@ -18,6 +47,9 @@
 				},
 				{
 					table: 'sys_user_group'
+				},
+				{
+					table: 'sys_user_group_type'
 				},
 				{
 					table: 'core_company'
@@ -56,7 +88,19 @@
 					table: 'sys_app'
 				},
 				{
+					table: 'sys_plugins'
+				},				
+				{
+					table: 'sys_store_app'
+				},				
+				{
+					table: 'sys_app_version'
+				},					
+				{
 					table: 'sys_metadata'
+				},
+				{
+					table: 'sys_metadata_customization'
 				},
 				{
 					table: 'sys_repo_config'
@@ -66,9 +110,24 @@
 				},
 				{
 					table: 'sys_remote_update_set'
+				},
+				{
+					table: 'x_snc_devtools_shared_application',
+					order: 'application',
+					order_direction: 'asc'
+				},
+				{
+					table: 'x_snc_devtools_dependency',
+					order: 'sys_scope',
+					order_direction: 'asc'					
+				},
+				{
+					table: 'x_snc_devtools_technical_debt',
+					order: 'sys_scope',
+					order_direction: 'asc'
 				}
 			],
-			'Configuration':
+			'System Properties':
 			[
 				{
 					table: 'sys_properties'
@@ -78,6 +137,24 @@
 				},
 				{
 					table: 'sys_properties_category_m2m'
+				}
+			],
+			'Connections and Credentials':
+			[
+				{
+					table: 'discovery_credentials'
+				},
+				{
+					table: 'sys_connection'
+				},
+				{
+					table: 'sys_alias'
+				}
+			],			
+			'User Preferences':
+			[
+				{
+					table: 'sys_user_preference'
 				}
 			],
 			'Database':
@@ -135,13 +212,25 @@
 					table: 'sys_user_role'
 				},
 				{
-					table: 'sys_scope_privilege',
-					view: 'devtools'
+					table: 'sys_public'
 				},
 				{
-					table: 'sys_public'
+					table: 'snc_access_control'
+				},
+				{
+					table: 'sys_api_access_policy'
 				}
 			],
+			'Multi Factor Authentication':
+			[
+				{
+					table: 'sys_properties',
+					query: 'nameSTARTSWITHglide.authenticate.multifactor'
+				},				
+				{
+					table: 'user_multifactor_auth'
+				}
+			],			
 			'Server Scripts':
 			[
 				{
@@ -155,6 +244,9 @@
 				},
 				{
 					table: 'sysauto_script'
+				},
+				{
+					table: 'sys_es_latest_script'
 				}
 			],
 			'Client Scripts':
@@ -172,6 +264,12 @@
 					table: 'sys_ui_policy'
 				}
 			],
+			'SDK/Fluent':
+			[
+				{
+					table: 'sys_module'
+				}
+			],
 			'REST APIs':
 			[
 				{
@@ -179,16 +277,31 @@
 				},
 				{
 					table: 'sys_ws_operation'
+				},
+				{
+					table: 'sys_ws_query_parameter'
+				}
+			],
+			'Processors':
+			[
+				{
+					table: 'sys_processor'
 				}
 			],
 			'Events and Notifications':
 			[
+				{
+					table: 'sys_notification'
+				},
 				{
 					table: 'sysevent_register'
 				},
 				{
 					table: 'sysevent_email_action'
 				},
+				{
+					table: 'sys_notification_category'
+				},				
 				{
 					table: 'sys_script_email'
 				},
@@ -215,6 +328,18 @@
 					table: 'sys_audit'
 				}
 			],
+			'Background Jobs':
+			[
+				{
+					table: 'sys_progress_worker'
+				},
+				{
+					table: 'sys_execution_tracker'
+				},
+				{
+					table: 'sys_trigger'
+				}
+			],
 			'Automated Testing Framework':
 			[
 				{
@@ -231,6 +356,18 @@
 				},
 				{
 					table: 'sys_atf_test_result'
+				},
+				{
+					table: 'sys_atf_step_config'
+				},
+				{
+					table: 'sys_atf_test_callable'
+				},
+				{
+					table: 'sys_rollback_context',
+					query: 'type=test_execution',
+					order: 'sys_created_on',
+					order_direction: 'desc'
 				}
 			],
 			'Instance Scan':
@@ -248,9 +385,24 @@
 					table: 'scan_result'
 				},
 				{
+					table: 'scan_suite_execution'
+				},
+				{
 					table: 'scan_finding'
 				}
 			],			
+			'Generative AI Controller':
+			[
+				{
+					table: 'sys_generative_ai_config'
+				},
+				{
+					table: 'sys_one_extend_capability'
+				},
+				{
+					table: 'sys_gen_ai_feature_mapping'
+				}				
+			],
 			'Navigation':
 			[
 				{
@@ -260,6 +412,15 @@
 					table: 'sys_app_module'
 				}
 			],
+			'Polaris Navigation':
+			[
+				{
+					table: 'sys_polaris_menu_config'
+				},
+				{
+					table: 'sys_polaris_configurable_menu_item'
+				}
+			],			
 			'UI Pages':
 			[
 				{
@@ -278,6 +439,9 @@
 					table: 'sys_ui_list_element'
 				},
 				{
+					table: 'sys_ui_list_control'
+				},
+				{
 					table: 'sys_ui_form'
 				},
 				{
@@ -285,6 +449,12 @@
 				},
 				{
 					table: 'sys_ui_element' 
+				},
+				{
+					table: 'sys_ui_related_list' 
+				},
+				{
+					table: 'sys_ui_related_list_entry' 
 				},
 				{
 					table: 'sysrule_view' 
@@ -341,13 +511,38 @@
 					table: 'sys_process_flow'
 				}
 			],
+			'State Transition Models':
+			[
+				{
+					table: 'sttrm_model'
+				},
+				{
+					table: 'sttrm_state'
+				},
+				{
+					table: 'sttrm_state_transition'
+				},
+				{
+					table: 'sttrm_transition_condition'
+				},
+				{
+					title: 'STTRMModelSNC Script Include',
+					url: '/nav_to.do?uri=sys_script_include.do?sys_id=850ec1b95372101034d1ddeeff7b121d'
+				}
+			],
 			'Localization':
 			[
+				{
+					table: 'sys_language'
+				},
 				{
 					table: 'sys_ui_message'
 				},
 				{
 					table: 'sys_translated'
+				},
+				{
+					table: 'sys_translated_text'
 				}
 			],
 			'Dashboards':
@@ -419,6 +614,15 @@
 					table: 'sp_widget'
 				}
 			],
+			'Record Transporter':
+			[
+				{
+					table: 'x_snc_devtools_transporter_package'
+				},
+				{
+					table: 'x_snc_devtools_transporter_record'
+				}
+			],			
 			'Attachments':
 			[
 				{
@@ -491,6 +695,143 @@
 					table: 'sc_task'
 				}
 			],
+			'CSDM':
+			[
+				{
+					title: 'CI Class Manager',
+					url: '/now/nav/ui/classic/params/target/%24ciModel.do%3Fsysparm_full_theme_support%3Dtrue'
+				},
+				{
+					title: 'CMDB Workspace',
+					url: '/now/cmdb/home'
+				},
+				{
+					title: 'Data Manager',
+					url: '/now/cmdb/management/sub/data-manager/'
+				},
+				{
+					title: 'CMDB 360',
+					url: '/now/cmdb/multisource-analytics',
+					plugin: 'com.snc.itom.discovery.license'
+				},
+				{
+					title: 'Unified Map',
+					url: '/now/cmdb/management/sub/unifiedmap/'
+				},
+				{
+					title: 'Query Builder / Saved Queries',
+					url: '/$queryBuilder.do'
+				},
+				{
+					title: 'CMDB Health Dashboard',
+					url: '/now/cmdb/health-dashboard/'
+				},
+				{
+					title: 'CMDB Data Foundation Dashboard',
+					url: '/now/platform-analytics-workspace/dashboards/params/edit/false/sys-id/2e740da85b1372651129c580866219b2',
+					plugin: 'sn_getwell'
+				},
+				{
+					title: 'CSDM Data Foundation Dashboard',
+					url: '/now/platform-analytics-workspace/dashboards/params/edit/false/sys-id/3201f505186fdf01ef3ee1a0cc7aa9c2',
+					plugin: 'sn_getwell'
+				}
+			],			
+			'CSDM Ideation & Strategy Domain':
+			[
+				{
+					title: 'Product Idea',
+					table: 'sn_align_core_product_idea'
+				},
+				{
+					title: 'Planning Item',
+					table: 'sn_align_core_planning_item'
+				},
+				{
+					title: 'Strategic Plan',
+					table: 'sn_gf_strategic_plan'
+				},
+				{
+					title: 'Strategic Priority',
+					table: 'sn_gf_strategy'
+				},
+				{
+					title: 'Goal',
+					table: 'sn_gf_goal'
+				},
+				{
+					title: 'Target',
+					table: 'sn_gf_goal_target'
+				}
+			],
+			'CSDM Design & Planning Domain':
+			[
+				{
+					title: 'Business Capability',
+					table: 'cmdb_ci_business_capability'
+				},
+				{
+					title: 'Business Application',
+					table: 'cmdb_ci_business_app'
+				},
+				{
+					title: 'Information Object',
+					table: 'cmdb_ci_information_object'
+				}
+			],
+			'CSDM Build & Integration Domain':
+			[
+				{
+					title: 'SDLC Component',
+					table: 'cmdb_ci_sdlc_component'
+				},
+				{
+					title: 'AI Digital Asset',
+					table: 'alm_ai_digital_asset'
+				}
+			],
+			'CSDM Service Delivery Domain':
+			[
+				{
+					title: 'Service Instance',
+					table: 'cmdb_ci_service_auto'
+				},
+				{
+					title: 'Technology Management Service',
+					table: 'cmdb_ci_service_technical'
+				},
+				{
+					title: 'Technology Management Offering',
+					table: 'service_offering'
+				},
+				{
+					title: 'Dynamic CI Group',
+					table: 'cmdb_ci_query_based_service'
+				}
+			],
+			'CSDM Service Consumption Domain':
+			[
+				{
+					title: 'Business Service',
+					table: 'cmdb_ci_service_business'
+				},
+				{
+					title: 'Business Service Offering',
+					table: 'service_offering'
+				},
+				{
+					title: 'Catalog',
+					table: 'sc_catalog'
+				},
+				{
+					title: 'Value Stream',
+					table: 'cmn_value_stream'
+				},
+				{
+					title: 'Product Model',
+					table: 'cmdb_model'
+				}
+			],
 			'CMDB':
 			[
 				{
@@ -501,8 +842,27 @@
 				},
 				{
 					table: 'cmdb_rel_type'
-				}				
+				},
+				{
+					table: 'life_cycle_control' 
+				},
+				{
+					table: 'life_cycle_stage'
+				},
+				{
+					table: 'life_cycle_stage_status'
+				}
 			],
+			'CMDB CI ServiceNow Apps':
+			[
+				{
+					table: 'x_snc_devtools_cmdb_ci_appl_servicenow'
+				},
+				{
+					table: 'cmdb_rel_ci',
+					query: 'parent.sys_class_name=x_snc_devtools_cmdb_ci_appl_servicenow'
+				}
+			],				
 			'Contract Management':
 			[
 				{
@@ -519,9 +879,6 @@
 				},
 				{
 					table: 'alm_entitlement'
-				},
-				{
-					table: 'alm_asset_ci_field_mapping'
 				},
 				{
 					table: 'alm_asset_ci_field_mapping'
@@ -600,6 +957,45 @@
 			];
 	}
 
+	if (IsAppInstalled('sn_aia') == true)
+	{
+		linkdirectory['AI Agents'] =
+		[
+			{
+				table: 'sn_aia_agent'
+			},
+			{
+				table: 'sn_aia_agent_config'
+			},			
+			{
+				table: 'sn_aia_tool'
+			},			
+			{
+				table: 'sn_aia_agent_tool_m2m'
+			},			
+			{
+				table: 'sn_aia_usecase'
+			},			
+			{
+				table: 'sn_aia_trigger_configuration'
+			},
+			{
+				table: 'sn_aia_team'
+			},			
+			{
+				table: 'sn_aia_team_member'
+			},
+			{
+				table: 'sn_aia_worker',
+			},
+			{
+				table: 'sn_aia_worker_template'
+			},
+			{
+				table: 'sn_aia_worker_user_m2m'
+			}
+		];
+	}
 	
 	if (GetPackageVersion('d4ebbe99db140110b652edb305961926') != false)
 	{
@@ -873,6 +1269,14 @@
 			}
 		];
 	}
+
+	/*
+				,
+				{
+					table: 'sys_scope_privilege',
+					view: 'devtools'
+				}
+	 */
 	
 	
 	var gsep = new GlideScriptedExtensionPoint(); 
@@ -880,7 +1284,7 @@
 	for (var nEP = 0; nEP < eps.length; nEP++)
 	{
 		var ep = eps[nEP];
-		if (IsValidFunction(ep.GetLinkDirectory))
+		if (IsFunction(ep.GetLinkDirectory))
 		{
 			var linkdirectory_new = ep.GetLinkDirectory(linkdirectory);
 			if (GetType(linkdirectory_new) == 'Object')
@@ -897,13 +1301,25 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2021-10-19 17:03:37</sys_created_on>
         <sys_id>a8582ae11b5774d0edf3642aab4bcb86</sys_id>
-        <sys_mod_count>106</sys_mod_count>
+        <sys_mod_count>191</sys_mod_count>
         <sys_name>GetLinkDirectory</sys_name>
-        <sys_package display_value="DevTools WORK IN PROGRESS" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
-        <sys_policy>read</sys_policy>
-        <sys_scope display_value="DevTools WORK IN PROGRESS">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
+        <sys_package display_value="DevTools" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="DevTools">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
         <sys_update_name>sys_script_include_a8582ae11b5774d0edf3642aab4bcb86</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2022-10-25 14:53:35</sys_updated_on>
+        <sys_updated_on>2026-10-14 15:16:23</sys_updated_on>
+        <x_snc_devtools_sys_ui_script/>
     </sys_script_include>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>a8582ae11b5774d0edf3642aab4bcb86</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2024-10-14 16:06:23</sys_created_on>
+        <sys_id>9f0abcb81b5992106a8db8449b4bcba9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2024-10-14 16:06:23</sys_updated_on>
+        <table>sys_script_include</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
 </record_update>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>false</action_insert>
+        <action_query>true</action_query>
+        <action_update>false</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>sys_metadata</collection>
+        <condition>x_snc_devtools.IsSessionInteractive() == false /* IsActive() is used in the script */</condition>
+        <description>Prevents unnecessary Instance Scan checks from running. This reduces scan time significantly.</description>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>sys_metadata - prevent useless checks</name>
+        <order>42001</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+
+	// If IsActive() was called first, this would cause an endless recoursive loop
+
+	if (current == null)
+	{
+		return;
+	}
+
+	var strCurrentEncodedQuery = GetStringValue(current.getEncodedQuery());
+	if (strCurrentEncodedQuery == '')
+	{
+		return;
+	}
+
+	var strClassName = StringMatchRegEx(strCurrentEncodedQuery,'^sys_class_name=([a-z_]+)');
+	if (strClassName == false)
+	{
+		return;
+	}
+
+	var bActive = IsActive() && AppGetProperty('instancescan.prevent_useless_checks');
+	if (bActive == false)
+	{
+		return;
+	}
+
+
+	var grCheck = InstanceScanGetCheckFromQuery(strCurrentEncodedQuery);
+	if (IsValidRecord(grCheck) == false)
+	{
+		return;
+	}
+
+	var strType = 'all';
+	if (InstanceScanIsScriptCheck(grCheck) == true)
+	{
+		strType = 'script';
+	}
+
+	var strEncodedQuery = InstanceScanGetEncodedQueryToPreventUselessChecks(strClassName,strType);
+	if (strEncodedQuery != '')
+	{
+		current.addEncodedQuery(strEncodedQuery);
+		return;
+	}
+
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2023-01-24 19:41:36</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>b7fad21a1be06d105b76777d8b4bcbbe</sys_id>
+        <sys_mod_count>91</sys_mod_count>
+        <sys_name>sys_metadata - prevent useless checks</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="DevTools" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="DevTools">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
+        <sys_update_name>sys_script_b7fad21a1be06d105b76777d8b4bcbbe</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-08-23 16:23:51</sys_updated_on>
+        <template/>
+        <when>before</when>
+        <x_snc_datasilos_created>false</x_snc_datasilos_created>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=b7fad21a1be06d105b76777d8b4bcbbe"/>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>b7fad21a1be06d105b76777d8b4bcbbe</id>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2025-04-30 16:00:20</sys_created_on>
+        <sys_id>c1732ce493d9e610959b7fda2bba1042</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2025-04-30 16:00:20</sys_updated_on>
+        <table>sys_script</table>
+        <use_es_latest>false</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

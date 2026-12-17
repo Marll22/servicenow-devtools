@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_snc_devtools.GetRepoConfigRecord</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>Returns a Repository Configuration record based on the given application or repository config.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>GetRepoConfigRecord</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[function GetRepoConfigRecord(vRepoConfig)
+{
+	var grRepoConfig = GetRecord('sys_repo_config',vRepoConfig);
+	if (IsValidRecord(grRepoConfig) == true)
+	{
+		return grRepoConfig;
+	}
+
+	var grApp = GetAppRecord(vRepoConfig);
+	if (IsValidRecord(grApp) == true)
+	{
+		var grRepoConfig = new GlideRecord('sys_repo_config');
+		grRepoConfig.addQuery('sys_app','=',grApp.sys_id);
+		grRepoConfig.query();
+		if (grRepoConfig.next() == true)
+		{
+			return grRepoConfig;
+		}
+		return false;
+	}
+
+	if (IsValidUrl(vRepoConfig) == true)
+	{
+		var grRepoConfig = new GlideRecord('sys_repo_config');
+		grRepoConfig.addQuery('url','=',vRepoConfig);
+		grRepoConfig.query();
+		if (grRepoConfig.next() == true)
+		{
+			return grRepoConfig;
+		}
+		return false;
+	}
+
+
+	return false;
+}
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2024-12-31 16:45:06</sys_created_on>
+        <sys_id>37aee239c3fa12905a37f9070501318d</sys_id>
+        <sys_mod_count>15</sys_mod_count>
+        <sys_name>GetRepoConfigRecord</sys_name>
+        <sys_package display_value="DevTools" source="x_snc_devtools">d689f6901bd38450a89720a8ec4bcbfd</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="DevTools">d689f6901bd38450a89720a8ec4bcbfd</sys_scope>
+        <sys_update_name>sys_script_include_37aee239c3fa12905a37f9070501318d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-12-11 12:08:13</sys_updated_on>
+        <x_snc_devtools_sys_ui_script/>
+    </sys_script_include>
+</record_update>
